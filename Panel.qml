@@ -364,7 +364,9 @@ Panel {
                   id: starGlyph
                   anchors.centerIn: parent
                   text: starSlot.starred ? "★" : "☆"
-                  opacity: starSlot.starred ? 1 : (coinRow.active ? 0.9 : 0)
+                  // Keep the empty star faintly visible at rest so it is
+                  // discoverable on light themes, brightening on hover.
+                  opacity: starSlot.starred ? 1 : (coinRow.active ? 0.9 : 0.4)
                   color: starSlot.starred ? Color.accent : (starMouse.containsMouse ? root.contentForeground : Color.muted)
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.bodySmall
