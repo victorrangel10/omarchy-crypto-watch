@@ -18,7 +18,8 @@ Panel {
 
   readonly property var coins: Model.coinsFromSettings(settings)
   readonly property string activeWindow: Model.normalizeWindow(setting("window", Model.DEFAULT_WINDOW))
-  readonly property bool barShowsPrice: Model.normalizeBarLabel(setting("barLabel", Model.DEFAULT_BAR_LABEL)) === "price"
+  readonly property bool barActive: Model.barActive(root.settings)
+  readonly property string starredCoin: Model.starredId(root.settings)
   readonly property string barText: Model.barLabel(root.rows, root.settings)
 
   property var rows: Model.placeholderCoins(Model.coinsFromSettings(settings))
@@ -170,6 +171,11 @@ Panel {
     root.persistSettings({ coins: Model.removeCoin(root.coins, id) })
   }
 
+  function toggleStar(id) {
+    var target = String(id).toLowerCase()
+    root.persistSettings({ starred: root.starredCoin === target ? "" : target })
+  }
+
   function trendColor(change) {
     var direction = Model.trend(change)
     if (direction === "up") return Color.accent
@@ -228,7 +234,7 @@ Panel {
   Timer {
     interval: 5000
     repeat: true
-    running: root.opened || root.barShowsPrice
+    running: root.opened || root.barActive
     onTriggered: root.refresh(false)
   }
 
@@ -347,8 +353,34 @@ Panel {
               anchors.verticalCenter: parent.verticalCenter
               spacing: Style.spacing.controlGap
 
+              Item {
+                id: starSlot
+                readonly property bool starred: root.starredCoin === coinRow.modelData.id
+                anchors.verticalCenter: parent.verticalCenter
+                width: Style.space(18)
+                height: starGlyph.implicitHeight
+
+                Text {
+                  id: starGlyph
+                  anchors.centerIn: parent
+                  text: starSlot.starred ? "★" : "☆"
+                  opacity: starSlot.starred ? 1 : (coinRow.active ? 0.9 : 0)
+                  color: starSlot.starred ? Color.accent : (starMouse.containsMouse ? root.contentForeground : Color.muted)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                MouseArea {
+                  id: starMouse
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: root.toggleStar(coinRow.modelData.id)
+                }
+              }
+
               Column {
-                width: rowContent.width - priceBlock.implicitWidth - removeSlot.width - Style.spacing.controlGap * 2
+                width: rowContent.width - starSlot.width - priceBlock.implicitWidth - removeSlot.width - Style.spacing.controlGap * 3
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacing.xxs
 

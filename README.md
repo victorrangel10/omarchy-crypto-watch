@@ -14,8 +14,8 @@ Coins are added and removed from inside the panel.
   in memory, so it costs no extra API call
 - Add coins by searching name or symbol; remove them with `✕` or the `x` key
 - Ships with BTC, ETH and SOL; your list is stored in `shell.json`
-- Optionally show the primary coin's price right on the bar pill (`barLabel: "price"`),
-  instead of the default `₿` icon — the first coin in your list leads
+- Star any coin (the `☆` on its row) to pin its price to the bar pill — e.g. `ZEC $783.67`
+  instead of the default `₿` icon; click the `★` again to unstar
 - Last known prices stay on screen when the network or the API is unavailable, marked
   with the reason and the time they were fetched
 - Sub-dollar coins keep their significant digits (`$0.000008234`, not `$0.00`)
@@ -142,6 +142,7 @@ ls -d ~/.config/omarchy/plugins/io.github.victorrangel10.crypto-watch     # no s
 | Middle-click the pill | Refresh now |
 | Click `1h` / `24h` / `7d` | Switch the change window |
 | Click `add coin` | Open the search field |
+| Click a row's `☆` / `★` | Pin (star) that coin to the bar, or unpin it |
 | Hover a row, click `✕` | Remove that coin |
 
 **Keyboard** (while the panel is open)
@@ -167,6 +168,7 @@ written by the panel itself — editing by hand is optional.
   "id": "io.github.victorrangel10.crypto-watch",
   "window": "24h",
   "barLabel": "icon",
+  "starred": "",
   "coins": [
     { "id": "bitcoin",  "symbol": "BTC", "name": "Bitcoin" },
     { "id": "ethereum", "symbol": "ETH", "name": "Ethereum" },
@@ -176,12 +178,18 @@ written by the panel itself — editing by hand is optional.
 ```
 
 - `window` — `1h`, `24h` or `7d`. Anything else falls back to `24h`.
-- `barLabel` — `icon` (default) shows the `₿` pill; `price` shows the primary coin as
-  `SYM $price` on the bar itself (e.g. `ZEC $796.70`). The primary coin is simply the
-  first entry in `coins`, so reorder the list to change which price leads. Until the
-  first fetch lands the pill shows the coin's symbol, and it falls back to `₿` when the
-  list is empty. In `price` mode prices refresh on the same ~30s throttle even while the
-  panel is closed; in `icon` mode nothing is fetched until you open the panel.
+- `starred` — the id of the coin pinned to the bar pill, set by clicking the `☆` star on a
+  row (click the `★` again to clear it). A starred coin shows as `SYM $price` on the bar
+  (e.g. `ZEC $783.67`) and wins over `barLabel` and list order; if the starred coin is
+  removed, the pill falls back to the `₿` icon. Usually you just click the star — editing
+  this by hand is optional.
+- `barLabel` — `icon` (default) shows the `₿` pill; `price` shows the primary (first) coin
+  as `SYM $price` when nothing is starred. Reorder `coins` to change which price leads in
+  this mode. Until the first fetch lands the pill shows the coin's symbol, and it falls
+  back to `₿` when the list is empty.
+- Whenever the bar shows a price (a coin is starred, or `barLabel` is `price`), prices
+  refresh on the same ~30s throttle even while the panel is closed; otherwise nothing is
+  fetched until you open the panel.
 - `coins` — ordered list; `id` must be a CoinGecko coin id. A bare string works too
   (`"dogecoin"`), and `symbol` / `name` are corrected from the API response on the next
   fetch. Omit the key for the defaults; an empty list shows an empty state.

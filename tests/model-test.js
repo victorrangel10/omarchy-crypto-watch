@@ -288,6 +288,29 @@ assert.strictEqual(Model.barLabel(null, { barLabel: "price" }), "\u20bf")
 // Sub-dollar coins keep significant digits on the bar too.
 assert.strictEqual(Model.barLabel([{ id: "x", symbol: "X", name: "X", price: 0.000008234, change: 0 }], { barLabel: "price" }), "X $0.000008234")
 
+// Starred coin: the user pins one coin to the bar, and it wins over mode/order.
+assert.strictEqual(Model.starredId(undefined), "")
+assert.strictEqual(Model.starredId({}), "")
+assert.strictEqual(Model.starredId({ starred: "BITCOIN" }), "bitcoin")
+assert.strictEqual(Model.starredId({ starred: " zcash " }), "zcash")
+assert.strictEqual(Model.starredId({ starred: "x#frag" }), "") // rejects non-ids
+
+assert.strictEqual(Model.barActive(undefined), false)
+assert.strictEqual(Model.barActive({ barLabel: "price" }), true)
+assert.strictEqual(Model.barActive({ starred: "bitcoin" }), true)
+assert.strictEqual(Model.barActive({ barLabel: "icon" }), false)
+
+assert.deepStrictEqual(Model.barCoin(barRows, { starred: "bitcoin" }).symbol, "BTC")
+// Starred wins even without price mode and regardless of list order.
+assert.strictEqual(Model.barLabel(barRows, { starred: "bitcoin" }), "BTC $80,235.00")
+assert.strictEqual(Model.barLabel(barRows, { starred: "bitcoin", barLabel: "icon" }), "BTC $80,235.00")
+// A starred coin no longer in the list falls back to the icon.
+assert.strictEqual(Model.barLabel(barRows, { starred: "dogecoin" }), "\u20bf")
+assert.strictEqual(Model.barCoin(barRows, { starred: "dogecoin" }), null)
+// Empty starred string behaves like "nothing starred".
+assert.strictEqual(Model.barLabel(barRows, { starred: "" }), "\u20bf")
+assert.strictEqual(Model.barLabel(barRows, { starred: "", barLabel: "price" }), "ZEC $796.70")
+
 const placeholders = Model.placeholderCoins(Model.DEFAULT_COINS)
 assert.deepStrictEqual(placeholders.map((c) => c.symbol), ["BTC", "ETH", "SOL"])
 assert.strictEqual(placeholders[0].price, null)
