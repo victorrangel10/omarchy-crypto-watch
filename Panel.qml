@@ -18,6 +18,8 @@ Panel {
 
   readonly property var coins: Model.coinsFromSettings(settings)
   readonly property string activeWindow: Model.normalizeWindow(setting("window", Model.DEFAULT_WINDOW))
+  readonly property bool barShowsPrice: Model.normalizeBarLabel(setting("barLabel", Model.DEFAULT_BAR_LABEL)) === "price"
+  readonly property string barText: Model.barLabel(root.rows, root.settings)
 
   property var rows: Model.placeholderCoins(Model.coinsFromSettings(settings))
   property string lastPayload: ""
@@ -226,7 +228,7 @@ Panel {
   Timer {
     interval: 5000
     repeat: true
-    running: root.opened
+    running: root.opened || root.barShowsPrice
     onTriggered: root.refresh(false)
   }
 

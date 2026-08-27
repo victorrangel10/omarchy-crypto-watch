@@ -11,6 +11,8 @@ var WINDOWS = [
 ]
 
 var DEFAULT_WINDOW = "24h"
+var DEFAULT_BAR_LABEL = "icon"
+var BAR_ICON = "₿"
 var SEARCH_LIMIT = 6
 var MIN_FETCH_INTERVAL_MS = 30000
 var MAX_RESPONSE_BYTES = 2097152
@@ -110,6 +112,24 @@ function removeCoin(coins, id) {
     if (text(list[i].id).toLowerCase() !== target) kept.push(list[i])
   }
   return kept
+}
+
+function normalizeBarLabel(value) {
+  return text(value).toLowerCase() === "price" ? "price" : DEFAULT_BAR_LABEL
+}
+
+// The label shown on the bar pill. In "price" mode it reflects the primary
+// (first) coin as "SYM $price", falling back to the symbol until a price
+// arrives and to the ₿ icon when there is nothing to show.
+function barLabel(rows, settings) {
+  if (normalizeBarLabel(settings ? settings.barLabel : "") !== "price") return BAR_ICON
+  var list = toArray(rows)
+  if (list.length === 0) return BAR_ICON
+  var first = list[0]
+  var symbol = clamp(first.symbol, MAX_SYMBOL_CHARS)
+  if (symbol === "") return BAR_ICON
+  var price = formatPrice(first.price)
+  return price === "—" ? symbol : symbol + " " + price
 }
 
 function windowEntry(key) {
@@ -336,6 +356,8 @@ if (typeof module !== "undefined" && module.exports) {
     DEFAULT_COINS: DEFAULT_COINS,
     WINDOWS: WINDOWS,
     DEFAULT_WINDOW: DEFAULT_WINDOW,
+    DEFAULT_BAR_LABEL: DEFAULT_BAR_LABEL,
+    BAR_ICON: BAR_ICON,
     SEARCH_LIMIT: SEARCH_LIMIT,
     MIN_FETCH_INTERVAL_MS: MIN_FETCH_INTERVAL_MS,
     MAX_RESPONSE_BYTES: MAX_RESPONSE_BYTES,
@@ -345,6 +367,8 @@ if (typeof module !== "undefined" && module.exports) {
     addCoin: addCoin,
     removeCoin: removeCoin,
     normalizeWindow: normalizeWindow,
+    normalizeBarLabel: normalizeBarLabel,
+    barLabel: barLabel,
     windowLabel: windowLabel,
     windowField: windowField,
     priceUrl: priceUrl,

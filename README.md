@@ -14,6 +14,8 @@ Coins are added and removed from inside the panel.
   in memory, so it costs no extra API call
 - Add coins by searching name or symbol; remove them with `✕` or the `x` key
 - Ships with BTC, ETH and SOL; your list is stored in `shell.json`
+- Optionally show the primary coin's price right on the bar pill (`barLabel: "price"`),
+  instead of the default `₿` icon — the first coin in your list leads
 - Last known prices stay on screen when the network or the API is unavailable, marked
   with the reason and the time they were fetched
 - Sub-dollar coins keep their significant digits (`$0.000008234`, not `$0.00`)
@@ -164,6 +166,7 @@ written by the panel itself — editing by hand is optional.
 {
   "id": "io.github.victorrangel10.crypto-watch",
   "window": "24h",
+  "barLabel": "icon",
   "coins": [
     { "id": "bitcoin",  "symbol": "BTC", "name": "Bitcoin" },
     { "id": "ethereum", "symbol": "ETH", "name": "Ethereum" },
@@ -173,6 +176,12 @@ written by the panel itself — editing by hand is optional.
 ```
 
 - `window` — `1h`, `24h` or `7d`. Anything else falls back to `24h`.
+- `barLabel` — `icon` (default) shows the `₿` pill; `price` shows the primary coin as
+  `SYM $price` on the bar itself (e.g. `ZEC $796.70`). The primary coin is simply the
+  first entry in `coins`, so reorder the list to change which price leads. Until the
+  first fetch lands the pill shows the coin's symbol, and it falls back to `₿` when the
+  list is empty. In `price` mode prices refresh on the same ~30s throttle even while the
+  panel is closed; in `icon` mode nothing is fetched until you open the panel.
 - `coins` — ordered list; `id` must be a CoinGecko coin id. A bare string works too
   (`"dogecoin"`), and `symbol` / `name` are corrected from the API response on the next
   fetch. Omit the key for the defaults; an empty list shows an empty state.
