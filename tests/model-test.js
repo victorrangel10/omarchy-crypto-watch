@@ -258,6 +258,59 @@ assert.strictEqual(Model.errorForExit(1), "Network error")
 assert.strictEqual(Model.formatUpdatedAt(new Date(2026, 7, 21, 9, 5)), "09:05")
 assert.strictEqual(Model.formatUpdatedAt(null), "")
 
+// Bar pill label: opt-in "price" mode reflects the primary (first) coin.
+assert.strictEqual(Model.DEFAULT_BAR_LABEL, "icon")
+assert.strictEqual(Model.BAR_ICON, "\u20bf")
+assert.strictEqual(Model.normalizeBarLabel("price"), "price")
+assert.strictEqual(Model.normalizeBarLabel("PRICE"), "price")
+assert.strictEqual(Model.normalizeBarLabel(" price "), "price")
+assert.strictEqual(Model.normalizeBarLabel("icon"), "icon")
+assert.strictEqual(Model.normalizeBarLabel(""), "icon")
+assert.strictEqual(Model.normalizeBarLabel(null), "icon")
+assert.strictEqual(Model.normalizeBarLabel("nonsense"), "icon")
+
+const barRows = [
+  { id: "zcash", symbol: "ZEC", name: "Zcash", price: 796.7, change: 1.2 },
+  { id: "bitcoin", symbol: "BTC", name: "Bitcoin", price: 80235, change: -0.4 }
+]
+// Default / icon mode never leaks a price onto the bar.
+assert.strictEqual(Model.barLabel(barRows, undefined), "\u20bf")
+assert.strictEqual(Model.barLabel(barRows, {}), "\u20bf")
+assert.strictEqual(Model.barLabel(barRows, { barLabel: "icon" }), "\u20bf")
+// Price mode shows the first coin as "SYM $price".
+assert.strictEqual(Model.barLabel(barRows, { barLabel: "price" }), "ZEC $796.70")
+assert.strictEqual(Model.barLabel([barRows[1]], { barLabel: "price" }), "BTC $80,235.00")
+// Before a price arrives, fall back to the symbol, then the icon.
+assert.strictEqual(Model.barLabel([{ id: "zcash", symbol: "ZEC", name: "Zcash", price: null, change: null }], { barLabel: "price" }), "ZEC")
+assert.strictEqual(Model.barLabel([{ id: "zcash", symbol: "", name: "Zcash", price: null, change: null }], { barLabel: "price" }), "\u20bf")
+assert.strictEqual(Model.barLabel([], { barLabel: "price" }), "\u20bf")
+assert.strictEqual(Model.barLabel(null, { barLabel: "price" }), "\u20bf")
+// Sub-dollar coins keep significant digits on the bar too.
+assert.strictEqual(Model.barLabel([{ id: "x", symbol: "X", name: "X", price: 0.000008234, change: 0 }], { barLabel: "price" }), "X $0.000008234")
+
+// Starred coin: the user pins one coin to the bar, and it wins over mode/order.
+assert.strictEqual(Model.starredId(undefined), "")
+assert.strictEqual(Model.starredId({}), "")
+assert.strictEqual(Model.starredId({ starred: "BITCOIN" }), "bitcoin")
+assert.strictEqual(Model.starredId({ starred: " zcash " }), "zcash")
+assert.strictEqual(Model.starredId({ starred: "x#frag" }), "") // rejects non-ids
+
+assert.strictEqual(Model.barActive(undefined), false)
+assert.strictEqual(Model.barActive({ barLabel: "price" }), true)
+assert.strictEqual(Model.barActive({ starred: "bitcoin" }), true)
+assert.strictEqual(Model.barActive({ barLabel: "icon" }), false)
+
+assert.deepStrictEqual(Model.barCoin(barRows, { starred: "bitcoin" }).symbol, "BTC")
+// Starred wins even without price mode and regardless of list order.
+assert.strictEqual(Model.barLabel(barRows, { starred: "bitcoin" }), "BTC $80,235.00")
+assert.strictEqual(Model.barLabel(barRows, { starred: "bitcoin", barLabel: "icon" }), "BTC $80,235.00")
+// A starred coin no longer in the list falls back to the icon.
+assert.strictEqual(Model.barLabel(barRows, { starred: "dogecoin" }), "\u20bf")
+assert.strictEqual(Model.barCoin(barRows, { starred: "dogecoin" }), null)
+// Empty starred string behaves like "nothing starred".
+assert.strictEqual(Model.barLabel(barRows, { starred: "" }), "\u20bf")
+assert.strictEqual(Model.barLabel(barRows, { starred: "", barLabel: "price" }), "ZEC $796.70")
+
 const placeholders = Model.placeholderCoins(Model.DEFAULT_COINS)
 assert.deepStrictEqual(placeholders.map((c) => c.symbol), ["BTC", "ETH", "SOL"])
 assert.strictEqual(placeholders[0].price, null)

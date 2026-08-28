@@ -11,6 +11,8 @@ var WINDOWS = [
 ]
 
 var DEFAULT_WINDOW = "24h"
+var DEFAULT_BAR_LABEL = "icon"
+var BAR_ICON = "₿"
 var SEARCH_LIMIT = 6
 var MIN_FETCH_INTERVAL_MS = 30000
 var MAX_RESPONSE_BYTES = 2097152
@@ -110,6 +112,48 @@ function removeCoin(coins, id) {
     if (text(list[i].id).toLowerCase() !== target) kept.push(list[i])
   }
   return kept
+}
+
+function normalizeBarLabel(value) {
+  return text(value).toLowerCase() === "price" ? "price" : DEFAULT_BAR_LABEL
+}
+
+// The id of the starred coin, i.e. the one the user pinned to the bar. Empty
+// when nothing is starred.
+function starredId(settings) {
+  var id = settings ? text(settings.starred).toLowerCase() : ""
+  return isCoinId(id) ? id : ""
+}
+
+// Whether the bar should display a price at all (and therefore keep fetching
+// while the panel is closed): true when a coin is starred or price mode is on.
+function barActive(settings) {
+  return starredId(settings) !== "" || normalizeBarLabel(settings ? settings.barLabel : "") === "price"
+}
+
+// Pick the coin the bar should reflect: the starred coin when set and still
+// present, otherwise the primary (first) coin in "price" mode, otherwise none.
+function barCoin(rows, settings) {
+  var list = toArray(rows)
+  if (list.length === 0) return null
+  var star = starredId(settings)
+  if (star !== "") {
+    for (var i = 0; i < list.length; i++)
+      if (text(list[i].id).toLowerCase() === star) return list[i]
+    return null
+  }
+  return normalizeBarLabel(settings ? settings.barLabel : "") === "price" ? list[0] : null
+}
+
+// The label shown on the bar pill: the chosen coin as "SYM $price", falling
+// back to the symbol until a price arrives and to the ₿ icon otherwise.
+function barLabel(rows, settings) {
+  var coin = barCoin(rows, settings)
+  if (!coin) return BAR_ICON
+  var symbol = clamp(coin.symbol, MAX_SYMBOL_CHARS)
+  if (symbol === "") return BAR_ICON
+  var price = formatPrice(coin.price)
+  return price === "—" ? symbol : symbol + " " + price
 }
 
 function windowEntry(key) {
@@ -336,6 +380,8 @@ if (typeof module !== "undefined" && module.exports) {
     DEFAULT_COINS: DEFAULT_COINS,
     WINDOWS: WINDOWS,
     DEFAULT_WINDOW: DEFAULT_WINDOW,
+    DEFAULT_BAR_LABEL: DEFAULT_BAR_LABEL,
+    BAR_ICON: BAR_ICON,
     SEARCH_LIMIT: SEARCH_LIMIT,
     MIN_FETCH_INTERVAL_MS: MIN_FETCH_INTERVAL_MS,
     MAX_RESPONSE_BYTES: MAX_RESPONSE_BYTES,
@@ -345,6 +391,11 @@ if (typeof module !== "undefined" && module.exports) {
     addCoin: addCoin,
     removeCoin: removeCoin,
     normalizeWindow: normalizeWindow,
+    normalizeBarLabel: normalizeBarLabel,
+    starredId: starredId,
+    barActive: barActive,
+    barCoin: barCoin,
+    barLabel: barLabel,
     windowLabel: windowLabel,
     windowField: windowField,
     priceUrl: priceUrl,

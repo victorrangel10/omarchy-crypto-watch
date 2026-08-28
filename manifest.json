@@ -19,7 +19,9 @@
     "allowMultiple": false,
     "defaultSection": "right",
     "defaults": {
-      "window": "24h"
+      "window": "24h",
+      "barLabel": "icon",
+      "starred": ""
     }
   }
 }
