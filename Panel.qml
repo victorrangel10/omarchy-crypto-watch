@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -13,7 +14,7 @@ Panel {
   property var hostWidget: null
   readonly property var barIdentity: hostWidget || root
 
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
   readonly property var coins: Model.coinsFromSettings(settings)
@@ -170,9 +171,9 @@ Panel {
 
   function trendColor(change) {
     var direction = Model.trend(change)
-    if (direction === "up") return Color.accent
-    if (direction === "down") return Color.urgent
-    return Color.muted
+    if (direction === "up") return Commons.Color.accent
+    if (direction === "down") return Commons.Color.urgent
+    return Commons.Color.muted
   }
 
   Process {
@@ -280,7 +281,7 @@ Panel {
                   id: chipLabel
                   anchors.centerIn: parent
                   text: modelData.label
-                  color: parent.selected ? root.contentForeground : Color.muted
+                  color: parent.selected ? root.contentForeground : Commons.Color.muted
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.bodySmall
                   font.bold: parent.selected
@@ -301,7 +302,7 @@ Panel {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: root.adding ? "cancel" : "add coin"
-            color: addMouse.containsMouse || root.adding ? root.contentForeground : Color.muted
+            color: addMouse.containsMouse || root.adding ? root.contentForeground : Commons.Color.muted
             font.family: root.contentFontFamily
             font.pixelSize: Style.font.caption
 
@@ -364,7 +365,7 @@ Panel {
                   elide: Text.ElideRight
                   text: modelData.name
                   textFormat: Text.PlainText
-                  color: Color.muted
+                  color: Commons.Color.muted
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.caption
                 }
@@ -403,7 +404,7 @@ Panel {
                   anchors.centerIn: parent
                   text: "✕"
                   opacity: coinRow.active ? 1 : 0
-                  color: removeMouse.containsMouse ? Color.urgent : Color.muted
+                  color: removeMouse.containsMouse ? Commons.Color.urgent : Commons.Color.muted
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.bodySmall
                 }
@@ -425,7 +426,7 @@ Panel {
           visible: root.coins.length === 0
           horizontalAlignment: Text.AlignHCenter
           text: "No coins — press Return to add one"
-          color: Color.muted
+          color: Commons.Color.muted
           font.family: root.contentFontFamily
           font.pixelSize: Style.font.bodySmall
         }
@@ -489,7 +490,7 @@ Panel {
                 anchors.verticalCenter: parent.verticalCenter
                 text: modelData.symbol
                 textFormat: Text.PlainText
-                color: Color.muted
+                color: Commons.Color.muted
                 font.family: root.contentFontFamily
                 font.pixelSize: Style.font.caption
               }
@@ -508,7 +509,7 @@ Panel {
             width: parent.width
             visible: root.searchError !== ""
             text: root.searchError
-            color: Color.urgent
+            color: Commons.Color.urgent
             font.family: root.contentFontFamily
             font.pixelSize: Style.font.caption
           }
@@ -517,7 +518,7 @@ Panel {
         Text {
           width: priceColumn.width
           horizontalAlignment: Text.AlignHCenter
-          color: root.errorText !== "" ? Color.urgent : Color.muted
+          color: root.errorText !== "" ? Commons.Color.urgent : Commons.Color.muted
           font.family: root.contentFontFamily
           font.pixelSize: Style.font.caption
           text: {

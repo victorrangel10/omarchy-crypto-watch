@@ -40,3 +40,13 @@ commandAssignments.forEach((line) => {
 
 assert.ok(!/"curl"/.test(panel), "Panel.qml must not build curl argv inline")
 
+assert.ok(/^import qs\.Commons as Commons$/m.test(panel), "Panel.qml must import qs.Commons as Commons")
+const bareColorLines = panel.split("\n")
+  .map((line, i) => ({ line: i + 1, text: line.trim() }))
+  .filter(({ text }) => /(^|[^\w.])Color\./.test(text))
+assert.deepStrictEqual(
+  bareColorLines,
+  [],
+  "Qt 6.12 QtQuick.Color shadows bare Color; use Commons.Color:\n" + bareColorLines.map((l) => l.line + ": " + l.text).join("\n")
+)
+
